@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Math Adventure! 🧮✨</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Fredoka', cursive; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useCallback } = React;
+
+const THEMES = {
+1: { name: ‘Sunny Meadow’, bg: ‘linear-gradient(180deg, #87CEEB 0%, #98FB98 100%)’, primary: ‘#FFD700’, secondary: ‘#32CD32’, emoji: ‘🌻’ },
+2: { name: ‘Ocean Waves’, bg: ‘linear-gradient(180deg, #00CED1 0%, #4169E1 100%)’, primary: ‘#00FFFF’, secondary: ‘#1E90FF’, emoji: ‘🐠’ },
+3: { name: ‘Candy Land’, bg: ‘linear-gradient(180deg, #FFB6C1 0%, #DDA0DD 100%)’, primary: ‘#FF69B4’, secondary: ‘#BA55D3’, emoji: ‘🍬’ },
+4: { name: ‘Space Explorer’, bg: ‘linear-gradient(180deg, #191970 0%, #000033 100%)’, primary: ‘#FFD700’, secondary: ‘#9370DB’, emoji: ‘🚀’ },
+5: { name: ‘Jungle Safari’, bg: ‘linear-gradient(180deg, #228B22 0%, #006400 100%)’, primary: ‘#FFD700’, secondary: ‘#32CD32’, emoji: ‘🦁’ },
+6: { name: ‘Rainbow Magic’, bg: ‘linear-gradient(135deg, #FF6B6B 0%, #FFE66D 25%, #4ECDC4 50%, #45B7D1 75%, #96C93D 100%)’, primary: ‘#FF6B6B’, secondary: ‘#4ECDC4’, emoji: ‘🌈’ },
+8: { name: ‘Princess Palace’, bg: ‘linear-gradient(180deg, #FFB6C1 0%, #FF69B4 100%)’, primary: ‘#FFD700’, secondary: ‘#FF1493’, emoji: ‘👑’ },
+10: { name: ‘Fairy Garden’, bg: ‘linear-gradient(180deg, #E6E6FA 0%, #DDA0DD 100%)’, primary: ‘#FF69B4’, secondary: ‘#9370DB’, emoji: ‘🧚’ },
+12: { name: ‘Mermaid Cove’, bg: ‘linear-gradient(180deg, #40E0D0 0%, #4169E1 100%)’, primary: ‘#00CED1’, secondary: ‘#1E90FF’, emoji: ‘🧜’ },
+15: { name: ‘Unicorn Dreams’, bg: ‘linear-gradient(135deg, #FFB6C1 0%, #E6E6FA 50%, #87CEEB 100%)’, primary: ‘#FF69B4’, secondary: ‘#9370DB’, emoji: ‘🦄’ },
+};
+
+const TITLES = { 1:‘Number Newbie’, 2:‘Math Explorer’, 3:‘Counting Champ’, 4:‘Addition Ace’, 5:‘Subtraction Star’, 6:‘Math Wizard’, 7:‘Number Ninja’, 8:‘Calc Queen’, 9:‘Math Master’, 10:‘Math Legend’, 11:‘Math Superstar’, 12:‘Number Genius’, 13:‘Math Princess’, 14:‘Equation Expert’, 15:‘Math Champion’ };
+
+const ITEMS = {
+hats: [
+{ id:‘hat1’, name:‘Pink Bow’, lv:2, icon:‘🎀’ },
+{ id:‘hat2’, name:‘Headband’, lv:3, icon:‘➰’ },
+{ id:‘hat3’, name:‘Flower Crown’, lv:4, icon:‘🌸’ },
+{ id:‘hat4’, name:‘Party Hat’, lv:5, icon:‘🎉’ },
+{ id:‘hat5’, name:‘Beanie’, lv:6, icon:‘🧢’ },
+{ id:‘hat6’, name:‘Sun Hat’, lv:7, icon:‘👒’ },
+{ id:‘hat7’, name:‘Tiara’, lv:8, icon:‘👑’ },
+{ id:‘hat8’, name:‘Cat Ears’, lv:9, icon:‘🐱’ },
+{ id:‘hat9’, name:‘Bunny Ears’, lv:10, icon:‘🐰’ },
+{ id:‘hat10’, name:‘Wizard Hat’, lv:11, icon:‘🧙’ },
+{ id:‘hat11’, name:‘Princess Crown’, lv:12, icon:‘💎’ },
+{ id:‘hat12’, name:‘Unicorn Horn’, lv:13, icon:‘🦄’ },
+{ id:‘hat13’, name:‘Fairy Halo’, lv:14, icon:‘✨’ },
+{ id:‘hat14’, name:‘Rainbow Crown’, lv:15, icon:‘🌈’ },
+],
+tops: [
+{ id:‘top1’, name:‘Pink Tee’, lv:2, icon:‘👚’, color:’#FFB6C1’ },
+{ id:‘top2’, name:‘Red Shirt’, lv:3, icon:‘👕’, color:’#FF6B6B’ },
+{ id:‘top3’, name:‘Blue Dress’, lv:4, icon:‘👗’, color:’#87CEEB’ },
+{ id:‘top4’, name:‘Purple Top’, lv:5, icon:‘👚’, color:’#DDA0DD’ },
+{ id:‘top5’, name:‘Yellow Tee’, lv:6, icon:‘👕’, color:’#FFE66D’ },
+{ id:‘top6’, name:‘Green Dress’, lv:7, icon:‘👗’, color:’#98FB98’ },
+{ id:‘top7’, name:‘Polka Dots’, lv:8, icon:‘👚’, color:’#FF69B4’ },
+{ id:‘top8’, name:‘Striped Top’, lv:9, icon:‘👕’, color:’#4ECDC4’ },
+{ id:‘top9’, name:‘Fancy Dress’, lv:10, icon:‘👗’, color:’#FFD700’ },
+{ id:‘top10’, name:‘Ballet Top’, lv:11, icon:‘🩰’, color:’#FFB6C1’ },
+{ id:‘top11’, name:‘Princess Gown’, lv:12, icon:‘👸’, color:’#FF69B4’ },
+{ id:‘top12’, name:‘Mermaid Top’, lv:13, icon:‘🧜’, color:’#40E0D0’ },
+{ id:‘top13’, name:‘Fairy Dress’, lv:14, icon:‘🧚’, color:’#E6E6FA’ },
+{ id:‘top14’, name:‘Rainbow Dress’, lv:15, icon:‘🌈’, color:’#FF6B6B’ },
+],
+bottoms: [
+{ id:‘bot1’, name:‘Pink Skirt’, lv:2, icon:‘🩱’, color:’#FFB6C1’ },
+{ id:‘bot2’, name:‘Blue Shorts’, lv:3, icon:‘🩳’, color:’#87CEEB’ },
+{ id:‘bot3’, name:‘Purple Skirt’, lv:4, icon:‘🩱’, color:’#DDA0DD’ },
+{ id:‘bot4’, name:‘Yellow Skirt’, lv:5, icon:‘🩱’, color:’#FFE66D’ },
+{ id:‘bot5’, name:‘Green Shorts’, lv:6, icon:‘🩳’, color:’#98FB98’ },
+{ id:‘bot6’, name:‘Sparkle Pants’, lv:7, icon:‘✨’, color:’#FFD700’ },
+{ id:‘bot7’, name:‘Polka Skirt’, lv:8, icon:‘🩱’, color:’#FF69B4’ },
+{ id:‘bot8’, name:‘Denim Shorts’, lv:9, icon:‘🩳’, color:’#4169E1’ },
+{ id:‘bot9’, name:‘Tutu’, lv:10, icon:‘🩰’, color:’#FFB6C1’ },
+{ id:‘bot10’, name:‘Fancy Skirt’, lv:11, icon:‘✨’, color:’#DDA0DD’ },
+{ id:‘bot11’, name:‘Mermaid Tail’, lv:12, icon:‘🧜’, color:’#40E0D0’ },
+{ id:‘bot12’, name:‘Princess Skirt’, lv:13, icon:‘👸’, color:’#FF69B4’ },
+{ id:‘bot13’, name:‘Rainbow Tutu’, lv:14, icon:‘🌈’, color:’#E6E6FA’ },
+{ id:‘bot14’, name:‘Glitter Skirt’, lv:15, icon:‘💎’, color:’#FFD700’ },
+],
+shoes: [
+{ id:‘sho1’, name:‘Pink Sneakers’, lv:2, icon:‘👟’, color:’#FFB6C1’ },
+{ id:‘sho2’, name:‘Sandals’, lv:3, icon:‘🩴’, color:’#DEB887’ },
+{ id:‘sho3’, name:‘Blue Shoes’, lv:4, icon:‘👟’, color:’#87CEEB’ },
+{ id:‘sho4’, name:‘Purple Boots’, lv:5, icon:‘👢’, color:’#DDA0DD’ },
+{ id:‘sho5’, name:‘Yellow Flats’, lv:6, icon:‘🥿’, color:’#FFE66D’ },
+{ id:‘sho6’, name:‘Green Sneakers’, lv:7, icon:‘👟’, color:’#98FB98’ },
+{ id:‘sho7’, name:‘Ballet Slippers’, lv:8, icon:‘🩰’, color:’#FFB6C1’ },
+{ id:‘sho8’, name:‘Fancy Heels’, lv:9, icon:‘👠’, color:’#FF69B4’ },
+{ id:‘sho9’, name:‘Glass Slippers’, lv:10, icon:‘👠’, color:’#ADD8E6’ },
+{ id:‘sho10’, name:‘Sparkle Boots’, lv:11, icon:‘👢’, color:’#FFD700’ },
+{ id:‘sho11’, name:‘Princess Heels’, lv:12, icon:‘👠’, color:’#FF1493’ },
+{ id:‘sho12’, name:‘Rainbow Shoes’, lv:13, icon:‘👟’, color:’#FF6B6B’ },
+{ id:‘sho13’, name:‘Fairy Slippers’, lv:14, icon:‘🧚’, color:’#E6E6FA’ },
+{ id:‘sho14’, name:‘Magic Boots’, lv:15, icon:‘✨’, color:’#9370DB’ },
+],
+accs: [
+{ id:‘acc1’, name:‘Necklace’, lv:2, icon:‘📿’ },
+{ id:‘acc2’, name:‘Bracelet’, lv:3, icon:‘💍’ },
+{ id:‘acc3’, name:‘Sunglasses’, lv:4, icon:‘🕶️’ },
+{ id:‘acc4’, name:‘Earrings’, lv:5, icon:‘💎’ },
+{ id:‘acc5’, name:‘Handbag’, lv:6, icon:‘👜’ },
+{ id:‘acc6’, name:‘Magic Wand’, lv:7, icon:‘⭐’ },
+{ id:‘acc7’, name:‘Butterfly’, lv:8, icon:‘🦋’ },
+{ id:‘acc8’, name:‘Teddy Bear’, lv:9, icon:‘🧸’ },
+{ id:‘acc9’, name:‘Fairy Wings’, lv:10, icon:‘🧚’ },
+{ id:‘acc10’, name:‘Pet Bunny’, lv:11, icon:‘🐰’ },
+{ id:‘acc11’, name:‘Pet Kitten’, lv:12, icon:‘🐱’ },
+{ id:‘acc12’, name:‘Pet Puppy’, lv:13, icon:‘🐶’ },
+{ id:‘acc13’, name:‘Pet Unicorn’, lv:14, icon:‘🦄’ },
+{ id:‘acc14’, name:‘Pet Dragon’, lv:15, icon:‘🐉’ },
+],
+};
+
+const SKINS = [’#FFDBAC’, ‘#F1C27D’, ‘#E0AC69’, ‘#C68642’, ‘#8D5524’];
+const HAIRS = [
+{ id:‘h1’, name:‘Long’, lv:1 },
+{ id:‘h2’, name:‘Pigtails’, lv:3 },
+{ id:‘h3’, name:‘Curly’, lv:5 },
+{ id:‘h4’, name:‘Braids’, lv:7 },
+{ id:‘h5’, name:‘Bun’, lv:9 },
+{ id:‘h6’, name:‘Ponytail’, lv:11 },
+{ id:‘h7’, name:‘Short Bob’, lv:13 },
+{ id:‘h8’, name:‘Princess’, lv:15 },
+];
+const HCOLORS = [
+{ c:’#4a3728’, lv:1, name:‘Brown’ },
+{ c:’#1a1a1a’, lv:2, name:‘Black’ },
+{ c:’#FFD700’, lv:4, name:‘Blonde’ },
+{ c:’#B22222’, lv:6, name:‘Red’ },
+{ c:’#FF69B4’, lv:8, name:‘Pink’ },
+{ c:’#9370DB’, lv:10, name:‘Purple’ },
+{ c:’#4169E1’, lv:12, name:‘Blue’ },
+{ c:’#40E0D0’, lv:14, name:‘Teal’ },
+];
+
+const CHEERS = [‘Amazing! 🎉’, ‘Wonderful! ⭐’, ‘Super! 🌟’, ‘Perfect! 💖’, ‘You did it! 🏆’, ‘Fantastic! 💫’, ‘Brilliant! 🌈’, ‘Awesome! 🎀’];
+const ENCOURAGE = [‘Try again! 💪’, ‘Almost! 🌈’, ‘You can do it! ⭐’, ‘So close! 💖’];
+
+function genQ(level) {
+const d = Math.min(Math.ceil(level / 2), 5);
+let n1 = Math.floor(Math.random() * (d * 5)) + 1;
+let n2 = Math.floor(Math.random() * (d * 3)) + 1;
+let op = d > 2 && Math.random() > 0.5 ? ‘-’ : ‘+’;
+if (op === ‘-’ && n2 > n1) [n1, n2] = [n2, n1];
+const ans = op === ‘+’ ? n1 + n2 : n1 - n2;
+const wrong = new Set();
+while (wrong.size < 3) {
+let w = ans + (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 1 : -1);
+if (w !== ans && w >= 0) wrong.add(w);
+}
+return { q: `${n1} ${op} ${n2}`, ans, opts: […wrong, ans].sort(() => Math.random() - 0.5) };
+}
+
+const xpFor = (lv) => 3 + Math.floor(lv / 2);
+
+function Confetti({ on }) {
+if (!on) return null;
+const pieces = Array.from({ length: 50 }, (_, i) => ({ id: i, left: Math.random() * 100, delay: Math.random() * 0.5, color: [’#FF6B6B’, ‘#FFE66D’, ‘#4ECDC4’, ‘#FF69B4’, ‘#9370DB’, ‘#FFB6C1’, ‘#87CEEB’, ‘#98FB98’][i % 8] }));
+return (
+<div style={{ position: ‘fixed’, inset: 0, pointerEvents: ‘none’, zIndex: 100 }}>
+{pieces.map((p) => <div key={p.id} style={{ position: ‘absolute’, left: `${p.left}%`, top: ‘-10px’, width: ‘12px’, height: ‘12px’, borderRadius: Math.random() > 0.5 ? ‘50%’ : ‘0’, backgroundColor: p.color, animation: `fall 3s ease-out ${p.delay}s forwards` }} />)}
+<style>{`@keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }`}</style>
+</div>
+);
+}
+
+function Girl({ outfit, skin, hair, hcolor, size = 260 }) {
+const top = ITEMS.tops.find((t) => t.id === outfit.top);
+const bot = ITEMS.bottoms.find((b) => b.id === outfit.bot);
+const sho = ITEMS.shoes.find((s) => s.id === outfit.sho);
+const hat = ITEMS.hats.find((h) => h.id === outfit.hat);
+const acc = ITEMS.accs.find((a) => a.id === outfit.acc);
+const hc = HCOLORS[hcolor]?.c || ‘#4a3728’;
+const sk = SKINS[skin];
+const topC = top?.color || ‘#E8E8E8’;
+const botC = bot?.color || ‘#D3D3D3’;
+const shoC = sho?.color || ‘#A9A9A9’;
+
+return (
+<div style={{ width: size, height: size * 1.25, background: ‘linear-gradient(180deg, #E8F4F8, #F0F8FF)’, borderRadius: 20, boxShadow: ‘0 8px 24px rgba(0,0,0,0.1)’ }}>
+<svg viewBox=“0 0 200 250” style={{ width: ‘100%’, height: ‘100%’ }}>
+<ellipse cx="100" cy="175" rx="28" ry="35" fill={topC} />
+<ellipse cx="62" cy="168" rx="8" ry="20" fill={sk} />
+<ellipse cx="138" cy="168" rx="8" ry="20" fill={sk} />
+<circle cx="62" cy="188" r="7" fill={sk} />
+<circle cx="138" cy="188" r="7" fill={sk} />
+{bot?.id === ‘bot9’ || bot?.id === ‘bot13’ ? (
+<><ellipse cx="100" cy="205" rx="35" ry="12" fill={botC} opacity="0.7" /><ellipse cx="100" cy="208" rx="32" ry="10" fill={botC} opacity="0.5" /></>
+) : bot?.id === ‘bot11’ ? (
+<path d="M75 200 Q100 260 125 200 Z" fill={botC} />
+) : (
+<path d="M72 200 Q72 220 80 232 L120 232 Q128 220 128 200 Z" fill={botC} />
+)}
+<rect x="82" y="225" width="12" height="18" rx="4" fill={sk} />
+<rect x="106" y="225" width="12" height="18" rx="4" fill={sk} />
+<ellipse cx="88" cy="245" rx="11" ry="6" fill={shoC} />
+<ellipse cx="112" cy="245" rx="11" ry="6" fill={shoC} />
+<circle cx="100" cy="85" r="45" fill={sk} />
+
+```
+    {/* Hair styles */}
+    {hair === 'h1' && <><ellipse cx="55" cy="100" rx="12" ry="45" fill={hc} /><ellipse cx="145" cy="100" rx="12" ry="45" fill={hc} /><path d="M55 75 Q55 30 100 25 Q145 30 145 75 Q135 55 100 50 Q65 55 55 75" fill={hc} /></>}
+    {hair === 'h2' && <><path d="M55 75 Q55 30 100 25 Q145 30 145 75" fill={hc} /><circle cx="50" cy="70" r="15" fill={hc} /><circle cx="150" cy="70" r="15" fill={hc} /><ellipse cx="45" cy="100" rx="8" ry="30" fill={hc} /><ellipse cx="155" cy="100" rx="8" ry="30" fill={hc} /></>}
+    {hair === 'h3' && <>{[55,70,85,100,115,130,145].map((x,i)=><circle key={i} cx={x} cy={45+(i%2)*8} r={14} fill={hc}/>)}<ellipse cx="48" cy="100" rx="10" ry="25" fill={hc} /><ellipse cx="152" cy="100" rx="10" ry="25" fill={hc} /></>}
+    {hair === 'h4' && <><path d="M55 75 Q55 30 100 25 Q145 30 145 75" fill={hc} /><rect x="48" y="70" width="14" height="80" rx="7" fill={hc} /><rect x="138" y="70" width="14" height="80" rx="7" fill={hc} /></>}
+    {hair === 'h5' && <><path d="M55 75 Q55 30 100 25 Q145 30 145 75" fill={hc} /><circle cx="100" cy="30" r="20" fill={hc} /></>}
+    {hair === 'h6' && <><path d="M55 75 Q55 30 100 25 Q145 30 145 75" fill={hc} /><circle cx="145" cy="55" r="15" fill={hc} /><ellipse cx="152" cy="90" rx="8" ry="35" fill={hc} /></>}
+    {hair === 'h7' && <><path d="M55 75 Q55 30 100 25 Q145 30 145 75" fill={hc} /><ellipse cx="55" cy="85" rx="10" ry="20" fill={hc} /><ellipse cx="145" cy="85" rx="10" ry="20" fill={hc} /></>}
+    {hair === 'h8' && <><ellipse cx="50" cy="95" rx="14" ry="50" fill={hc} /><ellipse cx="150" cy="95" rx="14" ry="50" fill={hc} /><path d="M50 75 Q50 25 100 20 Q150 25 150 75 Q140 50 100 45 Q60 50 50 75" fill={hc} /><circle cx="100" cy="25" r="8" fill="#FFD700" /></>}
+    
+    {/* Face */}
+    <ellipse cx="80" cy="85" rx="10" ry="12" fill="#fff" />
+    <ellipse cx="120" cy="85" rx="10" ry="12" fill="#fff" />
+    <circle cx="82" cy="87" r="6" fill="#4a3728" />
+    <circle cx="122" cy="87" r="6" fill="#4a3728" />
+    <circle cx="84" cy="85" r="2" fill="#fff" />
+    <circle cx="124" cy="85" r="2" fill="#fff" />
+    <path d="M70 78 Q72 75 75 77" stroke="#333" strokeWidth="1.5" fill="none" />
+    <path d="M85 77 Q88 75 90 78" stroke="#333" strokeWidth="1.5" fill="none" />
+    <path d="M110 78 Q112 75 115 77" stroke="#333" strokeWidth="1.5" fill="none" />
+    <path d="M125 77 Q128 75 130 78" stroke="#333" strokeWidth="1.5" fill="none" />
+    <path d="M88 108 Q100 120 112 108" stroke="#e57373" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <ellipse cx="65" cy="100" rx="8" ry="5" fill="#FFB6C1" opacity="0.6" />
+    <ellipse cx="135" cy="100" rx="8" ry="5" fill="#FFB6C1" opacity="0.6" />
+    
+    {/* Hats */}
+    {hat?.id === 'hat1' && <><circle cx="140" cy="50" r="14" fill="#FF69B4" /><circle cx="150" cy="58" r="10" fill="#FF69B4" /></>}
+    {hat?.id === 'hat2' && <ellipse cx="100" cy="42" rx="45" ry="6" fill="#FF69B4" />}
+    {hat?.id === 'hat3' && [80,92,104,116].map((x,i)=><circle key={i} cx={x} cy={32+(i%2)*4} r={8} fill={['#FFB6C1','#98FB98','#87CEEB','#DDA0DD'][i]}/>)}
+    {hat?.id === 'hat4' && <><polygon points="100,5 130,50 70,50" fill="#FFE66D" /><circle cx="100" cy="5" r="6" fill="#FF69B4" /></>}
+    {hat?.id === 'hat5' && <path d="M60 50 Q60 25 100 22 Q140 25 140 50" fill="#4ECDC4" />}
+    {hat?.id === 'hat6' && <><ellipse cx="100" cy="40" rx="50" ry="10" fill="#FFE66D" /><ellipse cx="100" cy="35" rx="30" ry="18" fill="#FFE66D" /></>}
+    {hat?.id === 'hat7' && <><path d="M70 45 L78 25 L90 40 L100 15 L110 40 L122 25 L130 45" fill="#FFD700" /><ellipse cx="100" cy="48" rx="32" ry="6" fill="#FFD700" /></>}
+    {hat?.id === 'hat8' && <><ellipse cx="70" cy="40" rx="12" ry="18" fill="#FFB6C1" /><ellipse cx="130" cy="40" rx="12" ry="18" fill="#FFB6C1" /><ellipse cx="70" cy="42" rx="8" ry="12" fill="#FF69B4" /><ellipse cx="130" cy="42" rx="8" ry="12" fill="#FF69B4" /></>}
+    {hat?.id === 'hat9' && <><ellipse cx="65" cy="35" rx="10" ry="25" fill="#FFB6C1" /><ellipse cx="135" cy="35" rx="10" ry="25" fill="#FFB6C1" /></>}
+    {hat?.id === 'hat10' && <><polygon points="100,0 135,50 65,50" fill="#9370DB" /><ellipse cx="100" cy="52" rx="38" ry="8" fill="#9370DB" /><circle cx="100" cy="25" r="5" fill="#FFD700" /></>}
+    {hat?.id === 'hat11' && <><path d="M65 42 L75 18 L88 38 L100 8 L112 38 L125 18 L135 42" fill="#FF69B4" /><ellipse cx="100" cy="45" rx="38" ry="7" fill="#FF69B4" /><circle cx="100" cy="15" r="6" fill="#FFD700" /></>}
+    {hat?.id === 'hat12' && <polygon points="100,5 108,35 92,35" fill="#FFD700" />}
+    {hat?.id === 'hat13' && <ellipse cx="100" cy="25" rx="30" ry="8" fill="#FFD700" opacity="0.6" />}
+    {hat?.id === 'hat14' && <>{[75,88,100,112,125].map((x,i)=><circle key={i} cx={x} cy={30} r={6} fill={['#FF6B6B','#FFE66D','#4ECDC4','#9370DB','#FF69B4'][i]}/>)}</>}
+    
+    {/* Accessories */}
+    {acc?.id === 'acc1' && <><ellipse cx="100" cy="155" rx="20" ry="4" fill="none" stroke="#FFD700" strokeWidth="2" /><circle cx="100" cy="162" r="6" fill="#FF69B4" /></>}
+    {acc?.id === 'acc2' && <ellipse cx="62" cy="190" rx="8" ry="3" fill="#FFD700" />}
+    {acc?.id === 'acc3' && <rect x="68" y="82" width="64" height="12" rx="6" fill="#333" opacity="0.8" />}
+    {acc?.id === 'acc4' && <><circle cx="58" cy="85" r="4" fill="#FFD700" /><circle cx="142" cy="85" r="4" fill="#FFD700" /></>}
+    {acc?.id === 'acc5' && <ellipse cx="155" cy="185" rx="12" ry="15" fill="#FF69B4" />}
+    {acc?.id === 'acc6' && <><line x1="155" y1="175" x2="175" y2="145" stroke="#DEB887" strokeWidth="4" /><polygon points="175,145 185,135 188,150" fill="#FFD700" /></>}
+    {acc?.id === 'acc7' && <><ellipse cx="160" cy="100" rx="12" ry="8" fill="#9370DB" opacity="0.7" /><ellipse cx="165" cy="95" rx="10" ry="6" fill="#FF69B4" opacity="0.7" /></>}
+    {acc?.id === 'acc8' && <><ellipse cx="165" cy="200" rx="15" ry="18" fill="#DEB887" /><circle cx="160" cy="188" r="8" fill="#DEB887" /><circle cx="157" cy="185" r="2" fill="#333" /></>}
+    {acc?.id === 'acc9' && <><ellipse cx="60" cy="165" rx="25" ry="35" fill="#FFB6C1" opacity="0.3" /><ellipse cx="140" cy="165" rx="25" ry="35" fill="#FFB6C1" opacity="0.3" /></>}
+    {acc?.id === 'acc10' && <><ellipse cx="165" cy="210" rx="15" ry="12" fill="#FFB6C1" /><circle cx="158" cy="200" r="10" fill="#FFB6C1" /><ellipse cx="172" cy="218" rx="8" ry="5" fill="#FFB6C1" /></>}
+    {acc?.id === 'acc11' && <><ellipse cx="165" cy="205" rx="14" ry="12" fill="#FFE66D" /><circle cx="158" cy="195" r="10" fill="#FFE66D" /><circle cx="155" cy="192" r="2" fill="#333" /></>}
+    {acc?.id === 'acc12' && <><ellipse cx="165" cy="205" rx="16" ry="14" fill="#DEB887" /><circle cx="156" cy="192" r="12" fill="#DEB887" /><circle cx="153" cy="189" r="3" fill="#333" /><ellipse cx="148" cy="180" rx="6" ry="10" fill="#DEB887" /></>}
+    {acc?.id === 'acc13' && <><ellipse cx="168" cy="205" rx="18" ry="14" fill="#E6E6FA" /><ellipse cx="158" cy="190" rx="10" ry="12" fill="#E6E6FA" /><polygon points="158,178 162,165 166,178" fill="#FFD700" /></>}
+    {acc?.id === 'acc14' && <><ellipse cx="168" cy="205" rx="20" ry="15" fill="#9370DB" /><circle cx="155" cy="190" r="12" fill="#9370DB" /><circle cx="152" cy="186" r="3" fill="#FFD700" /></>}
+  </svg>
+</div>
+```
+
+);
+}
+
+function DressUp({ gs, setGs, theme }) {
+const [outfit, setOutfit] = useState(gs.outfit);
+const [skin, setSkin] = useState(gs.skin);
+const [hair, setHair] = useState(gs.hair);
+const [hcolor, setHcolor] = useState(gs.hcolor);
+const [cat, setCat] = useState(‘hats’);
+
+const save = (key, val) => {
+if (key === ‘outfit’) { setOutfit(val); setGs(s => ({ …s, outfit: val })); }
+else if (key === ‘skin’) { setSkin(val); setGs(s => ({ …s, skin: val })); }
+else if (key === ‘hair’) { setHair(val); setGs(s => ({ …s, hair: val })); }
+else if (key === ‘hcolor’) { setHcolor(val); setGs(s => ({ …s, hcolor: val })); }
+};
+
+const toggle = (id, c) => {
+const key = { hats:‘hat’, tops:‘top’, bottoms:‘bot’, shoes:‘sho’, accs:‘acc’ }[c];
+save(‘outfit’, { …outfit, [key]: outfit[key] === id ? null : id });
+};
+
+const cats = [{ k:‘hats’, l:‘🎀’ }, { k:‘tops’, l:‘👚’ }, { k:‘bottoms’, l:‘👗’ }, { k:‘shoes’, l:‘👠’ }, { k:‘accs’, l:‘✨’ }];
+const keyMap = { hats:‘hat’, tops:‘top’, bottoms:‘bot’, shoes:‘sho’, accs:‘acc’ };
+const unlocked = Object.values(ITEMS).flat().filter(i => i.lv <= gs.level).length;
+const total = Object.values(ITEMS).flat().length;
+
+return (
+<div style={{ display:‘flex’, gap:16, padding:16, flexWrap:‘wrap’, justifyContent:‘center’ }}>
+<div style={{ display:‘flex’, flexDirection:‘column’, gap:12, alignItems:‘center’ }}>
+<div style={{ background:‘rgba(255,255,255,0.95)’, borderRadius:20, padding:16, boxShadow:‘0 8px 24px rgba(0,0,0,0.1)’ }}>
+<h3 style={{ textAlign:‘center’, margin:‘0 0 10px’, fontFamily:‘Fredoka,cursive’, color:’#333’, fontSize:16 }}>{gs.name}‘s Character ✨</h3>
+<Girl outfit={outfit} skin={skin} hair={hair} hcolor={hcolor} />
+<p style={{ textAlign:‘center’, margin:‘8px 0 0’, fontFamily:‘Fredoka,cursive’, fontSize:11, color:’#888’ }}>🎁 {unlocked}/{total} items unlocked</p>
+<div style={{ background:’#f0f0f0’, borderRadius:8, padding:‘4px 8px’, marginTop:8, textAlign:‘center’ }}>
+<span style={{ fontFamily:‘Fredoka,cursive’, fontSize:10, color:’#666’ }}>Level {gs.level} • Next unlock: Lv {Math.min(gs.level + 1, 15)}</span>
+</div>
+</div>
+<div style={{ background:‘rgba(255,255,255,0.95)’, borderRadius:12, padding:12 }}>
+<p style={{ margin:‘0 0 8px’, fontFamily:‘Fredoka,cursive’, fontSize:12, color:’#666’, textAlign:‘center’ }}>Skin Tone</p>
+<div style={{ display:‘flex’, gap:6, justifyContent:‘center’ }}>
+{SKINS.map((c,i) => <button key={i} onClick={() => save(‘skin’,i)} style={{ width:32, height:32, borderRadius:‘50%’, backgroundColor:c, border:skin===i?‘3px solid #FF69B4’:‘2px solid #ddd’, cursor:‘pointer’ }} />)}
+</div>
+</div>
+<div style={{ background:‘rgba(255,255,255,0.95)’, borderRadius:12, padding:12, width:280 }}>
+<p style={{ margin:‘0 0 8px’, fontFamily:‘Fredoka,cursive’, fontSize:12, color:’#666’, textAlign:‘center’ }}>Hair Style</p>
+<div style={{ display:‘flex’, gap:4, flexWrap:‘wrap’, justifyContent:‘center’, marginBottom:10 }}>
+{HAIRS.map(h => <button key={h.id} onClick={() => h.lv<=gs.level && save(‘hair’,h.id)} style={{ padding:‘4px 8px’, borderRadius:8, border:hair===h.id?‘2px solid #FF69B4’:‘1px solid #ddd’, background:h.lv<=gs.level?’#fff’:’#f0f0f0’, opacity:h.lv<=gs.level?1:0.5, cursor:h.lv<=gs.level?‘pointer’:‘not-allowed’, fontFamily:‘Fredoka,cursive’, fontSize:9 }}>{h.lv<=gs.level?h.name:`🔒${h.lv}`}</button>)}
+</div>
+<p style={{ margin:‘0 0 8px’, fontFamily:‘Fredoka,cursive’, fontSize:12, color:’#666’, textAlign:‘center’ }}>Hair Color</p>
+<div style={{ display:‘flex’, gap:4, justifyContent:‘center’, flexWrap:‘wrap’ }}>
+{HCOLORS.map((h,i) => <button key={i} onClick={() => h.lv<=gs.level && save(‘hcolor’,i)} style={{ width:26, height:26, borderRadius:‘50%’, backgroundColor:h.lv<=gs.level?h.c:’#ddd’, border:hcolor===i?‘3px solid #FF69B4’:‘2px solid #ccc’, opacity:h.lv<=gs.level?1:0.4, cursor:h.lv<=gs.level?‘pointer’:‘not-allowed’, display:‘flex’, alignItems:‘center’, justifyContent:‘center’, fontSize:10 }}>{h.lv>gs.level&&‘🔒’}</button>)}
+</div>
+</div>
+</div>
+<div style={{ background:‘rgba(255,255,255,0.95)’, borderRadius:20, padding:16, minWidth:300, maxWidth:360, boxShadow:‘0 8px 24px rgba(0,0,0,0.1)’ }}>
+<h3 style={{ textAlign:‘center’, margin:‘0 0 12px’, fontFamily:‘Fredoka,cursive’, color:’#333’, fontSize:16 }}>👗 Wardrobe</h3>
+<div style={{ display:‘flex’, gap:6, marginBottom:12, justifyContent:‘center’ }}>
+{cats.map(c => <button key={c.k} onClick={() => setCat(c.k)} style={{ padding:‘8px 14px’, borderRadius:10, border:‘none’, background:cat===c.k?theme.secondary:’#f5f5f5’, color:cat===c.k?’#fff’:’#555’, cursor:‘pointer’, fontFamily:‘Fredoka,cursive’, fontSize:16 }}>{c.l}</button>)}
+</div>
+<div style={{ display:‘grid’, gridTemplateColumns:‘repeat(5,1fr)’, gap:6, padding:10, background:’#fafafa’, borderRadius:14, minHeight:180, maxHeight:240, overflowY:‘auto’ }}>
+{ITEMS[cat]?.map(item => {
+const ok = item.lv <= gs.level, eq = outfit[keyMap[cat]] === item.id;
+return <button key={item.id} onClick={() => ok && toggle(item.id,cat)} title={ok?item.name:`Unlocks Lv${item.lv}`} style={{ width:52, height:52, borderRadius:10, background:ok?’#fff’:’#e8e8e8’, border:eq?‘3px solid #FF69B4’:‘2px solid #ddd’, cursor:ok?‘pointer’:‘not-allowed’, opacity:ok?1:0.5, display:‘flex’, flexDirection:‘column’, alignItems:‘center’, justifyContent:‘center’, fontSize:20, boxShadow:eq?‘0 4px 12px rgba(255,105,180,0.3)’:‘none’ }}>{ok?item.icon:‘🔒’}{!ok&&<span style={{ fontSize:7, color:’#888’, fontFamily:‘Fredoka,cursive’ }}>{item.lv}</span>}</button>;
+})}
+</div>
+<div style={{ marginTop:12, padding:10, background:‘linear-gradient(135deg,#FFE4EC,#E8F4FD)’, borderRadius:10, textAlign:‘center’ }}>
+<p style={{ margin:0, fontFamily:‘Fredoka,cursive’, fontSize:11, color:’#666’ }}>💖 Keep doing math to unlock {total - unlocked} more items!</p>
+</div>
+</div>
+</div>
+);
+}
+
+function LevelUp({ level, title, theme, items, onClose, onDress }) {
+return (
+<div style={{ position:‘fixed’, inset:0, background:‘rgba(0,0,0,0.7)’, display:‘flex’, alignItems:‘center’, justifyContent:‘center’, zIndex:50 }}>
+<div style={{ background:‘linear-gradient(180deg,#FF69B4,#FF1493)’, padding:28, borderRadius:28, textAlign:‘center’, width:400, maxWidth:‘90%’, boxShadow:‘0 20px 60px rgba(0,0,0,0.3)’ }}>
+<div style={{ fontSize:60, marginBottom:8 }}>🎉</div>
+<h2 style={{ fontSize:28, color:’#fff’, margin:‘0 0 12px’, fontFamily:‘Fredoka,cursive’, textShadow:‘0 2px 4px rgba(0,0,0,0.2)’ }}>LEVEL {level}!</h2>
+<div style={{ background:‘rgba(255,255,255,0.95)’, borderRadius:14, padding:14, marginBottom:12 }}>
+<p style={{ fontSize:13, color:’#888’, margin:‘0 0 4px’, fontFamily:‘Fredoka,cursive’ }}>New title:</p>
+<p style={{ fontSize:18, color:’#333’, margin:0, fontWeight:‘bold’, fontFamily:‘Fredoka,cursive’ }}>✨ {title} ✨</p>
+</div>
+{theme && <div style={{ background:‘rgba(255,255,255,0.95)’, borderRadius:14, padding:12, marginBottom:12 }}><p style={{ margin:0, fontFamily:‘Fredoka,cursive’, fontSize:14, color:’#555’ }}>🎨 {theme.emoji} {theme.name}</p></div>}
+{items && items.length > 0 && (
+<div style={{ background:‘rgba(255,255,255,0.95)’, borderRadius:14, padding:12, marginBottom:12 }}>
+<p style={{ fontSize:13, color:’#888’, margin:‘0 0 8px’, fontFamily:‘Fredoka,cursive’ }}>🎁 {items.length} new items unlocked!</p>
+<div style={{ display:‘flex’, gap:4, justifyContent:‘center’, flexWrap:‘wrap’ }}>{items.slice(0,8).map(i => <span key={i.id} style={{ fontSize:22, background:’#fff’, borderRadius:8, padding:4, boxShadow:‘0 2px 6px rgba(0,0,0,0.1)’ }}>{i.icon}</span>)}{items.length > 8 && <span style={{ fontSize:14, padding:4, fontFamily:‘Fredoka,cursive’, color:’#666’ }}>+{items.length-8}</span>}</div>
+</div>
+)}
+<div style={{ display:‘flex’, gap:10, flexDirection:‘column’ }}>
+<button onClick={onDress} style={{ padding:14, fontSize:18, fontWeight:‘bold’, border:‘none’, borderRadius:14, background:’#9370DB’, color:’#fff’, cursor:‘pointer’, fontFamily:‘Fredoka,cursive’, boxShadow:‘0 4px 0 #7B68EE’ }}>👗 Try New Items!</button>
+<button onClick={onClose} style={{ padding:14, fontSize:18, fontWeight:‘bold’, border:‘none’, borderRadius:14, background:’#4CAF50’, color:’#fff’, cursor:‘pointer’, fontFamily:‘Fredoka,cursive’, boxShadow:‘0 4px 0 #388E3C’ }}>Keep Playing! 🚀</button>
+</div>
+</div>
+</div>
+);
+}
+
+export default function MathAdventure() {
+const [gs, setGs] = useState({ level:1, xp:0, streak:0, total:0, theme:1, name:’’, outfit:{ hat:null, top:null, bot:null, sho:null, acc:null }, skin:0, hair:‘h1’, hcolor:0 });
+const [screen, setScreen] = useState(‘welcome’);
+const [tab, setTab] = useState(‘math’);
+const [q, setQ] = useState(null);
+const [sel, setSel] = useState(null);
+const [states, setStates] = useState({});
+const [fb, setFb] = useState(null);
+const [lvUp, setLvUp] = useState(null);
+const [confetti, setConfetti] = useState(false);
+const [nameIn, setNameIn] = useState(’’);
+
+const theme = THEMES[gs.theme] || THEMES[1];
+const title = TITLES[Math.min(gs.level, 15)] || TITLES[15];
+const xpNeed = xpFor(gs.level);
+
+const newQ = useCallback(() => { setQ(genQ(gs.level)); setSel(null); setStates({}); setFb(null); }, [gs.level]);
+const start = () => { if (nameIn.trim()) { setGs(s => ({ …s, name: nameIn.trim() })); setScreen(‘play’); setTimeout(newQ, 100); } };
+const getNewItems = (lv) => […Object.values(ITEMS).flat().filter(i => i.lv === lv), …HAIRS.filter(h => h.lv === lv).map(h => ({ …h, icon:‘💇’ })), …HCOLORS.filter(c => c.lv === lv).map((c,i) => ({ id:‘hc’+i, icon:‘🎨’, lv:c.lv }))];
+
+const answer = (v) => {
+if (sel !== null) return;
+setSel(v);
+if (v === q.ans) {
+setStates({ [v]: ‘correct’ });
+setFb(CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+setConfetti(true);
+setTimeout(() => setConfetti(false), 3000);
+const newXp = gs.xp + 1;
+if (newXp >= xpNeed) {
+const newLv = gs.level + 1;
+const newTheme = THEMES[newLv];
+setGs(s => ({ …s, level: newLv, xp: 0, streak: s.streak + 1, total: s.total + 1, theme: newTheme ? newLv : s.theme }));
+setTimeout(() => setLvUp({ level: newLv, title: TITLES[Math.min(newLv, 15)] || TITLES[15], theme: newTheme, items: getNewItems(newLv) }), 600);
+} else {
+setGs(s => ({ …s, xp: newXp, streak: s.streak + 1, total: s.total + 1 }));
+}
+setTimeout(newQ, 1500);
+} else {
+setStates({ [v]: ‘wrong’, [q.ans]: ‘correct’ });
+setFb(ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)]);
+setGs(s => ({ …s, streak: 0 }));
+setTimeout(newQ, 2000);
+}
+};
+
+if (screen === ‘welcome’) {
+return (
+<div style={{ minHeight:‘100vh’, background:‘linear-gradient(180deg,#FFB6C1,#FFF0F5)’, display:‘flex’, alignItems:‘center’, justifyContent:‘center’, padding:20, fontFamily:‘Fredoka,cursive’ }}>
+<style>{`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');*{box-sizing:border-box}body{margin:0}`}</style>
+<div style={{ background:‘rgba(255,255,255,0.95)’, borderRadius:32, padding:40, textAlign:‘center’, maxWidth:440, boxShadow:‘0 20px 60px rgba(0,0,0,0.12)’ }}>
+<div style={{ fontSize:72, marginBottom:8 }}>👧🧮✨</div>
+<h1 style={{ fontSize:34, color:’#FF69B4’, margin:‘0 0 8px’ }}>Math Adventure!</h1>
+<p style={{ fontSize:16, color:’#888’, margin:‘0 0 12px’ }}>Learn math & unlock 70+ dress-up items! 💖</p>
+<p style={{ fontSize:12, color:’#aaa’, margin:‘0 0 24px’ }}>Level up to 15 to collect them all!</p>
+<input type=“text” value={nameIn} onChange={e => setNameIn(e.target.value)} onKeyPress={e => e.key===‘Enter’ && start()} placeholder=“What’s your name?” maxLength={15} style={{ width:‘100%’, padding:‘14px 18px’, fontSize:20, borderRadius:14, border:‘3px solid #FFB6C1’, textAlign:‘center’, fontFamily:‘Fredoka,cursive’, marginBottom:18, outline:‘none’ }} />
+<button onClick={start} disabled={!nameIn.trim()} style={{ padding:‘16px 36px’, fontSize:22, fontWeight:‘bold’, border:‘none’, borderRadius:16, background:nameIn.trim()?‘linear-gradient(135deg,#FF69B4,#FF1493)’:’#ddd’, color:’#fff’, cursor:nameIn.trim()?‘pointer’:‘not-allowed’, fontFamily:‘Fredoka,cursive’, boxShadow:nameIn.trim()?‘0 6px 0 #C71585’:‘none’ }}>Let’s Play! 🚀</button>
+</div>
+</div>
+);
+}
+
+return (
+<div style={{ minHeight:‘100vh’, background:theme.bg, fontFamily:‘Fredoka,cursive’, transition:‘background 0.5s’ }}>
+<style>{`@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');*{box-sizing:border-box}body{margin:0}`}</style>
+<Confetti on={confetti} />
+{lvUp && <LevelUp {…lvUp} onClose={() => setLvUp(null)} onDress={() => { setLvUp(null); setTab(‘dress’); }} />}
+
+```
+  <div style={{ padding:'14px 18px', display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:10 }}>
+    <div style={{ display:'flex', alignItems:'center', gap:12, background:'rgba(255,255,255,0.95)', padding:'10px 16px', borderRadius:16, boxShadow:'0 4px 12px rgba(0,0,0,0.08)' }}>
+      <div style={{ width:48, height:48, borderRadius:'50%', background:'linear-gradient(135deg,#FFB6C1,#FF69B4)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:26 }}>👧</div>
+      <div><div style={{ fontSize:17, fontWeight:'bold', color:'#333' }}>{gs.name}</div><div style={{ fontSize:11, color:theme.secondary, fontWeight:600 }}>{title}</div></div>
+    </div>
+    <div style={{ background:'rgba(255,255,255,0.95)', padding:'10px 18px', borderRadius:16, minWidth:150, boxShadow:'0 4px 12px rgba(0,0,0,0.08)' }}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:5 }}><span style={{ fontSize:12, color:'#888' }}>Level</span><span style={{ fontSize:22, fontWeight:'bold', color:theme.secondary }}>{gs.level}</span></div>
+      <div style={{ width:'100%', height:14, background:'rgba(0,0,0,0.08)', borderRadius:7, overflow:'hidden' }}><div style={{ width:`${(gs.xp/xpNeed)*100}%`, height:'100%', background:`linear-gradient(90deg,${theme.primary},${theme.secondary})`, borderRadius:7, transition:'width 0.5s' }} /></div>
+    </div>
+    <div style={{ background:'rgba(255,255,255,0.95)', padding:'10px 18px', borderRadius:16, textAlign:'center', boxShadow:'0 4px 12px rgba(0,0,0,0.08)' }}><div style={{ fontSize:11, color:'#888' }}>Streak 🔥</div><div style={{ fontSize:26, fontWeight:'bold', color:'#FF6B6B' }}>{gs.streak}</div></div>
+  </div>
+
+  <div style={{ display:'flex', justifyContent:'center', gap:10, padding:'0 18px 14px' }}>
+    {[{ k:'math', l:'🧮 Math Game' }, { k:'dress', l:'👗 Dress Up' }].map(t => (
+      <button key={t.k} onClick={() => setTab(t.k)} style={{ padding:'12px 26px', fontSize:16, fontWeight:'bold', border:'none', borderRadius:16, background:tab===t.k?'#fff':'rgba(255,255,255,0.5)', color:tab===t.k?theme.secondary:'#777', boxShadow:tab===t.k?'0 6px 20px rgba(0,0,0,0.12)':'none', cursor:'pointer', fontFamily:'Fredoka,cursive', transform:tab===t.k?'scale(1.05)':'scale(1)', transition:'all 0.2s' }}>{t.l}</button>
+    ))}
+  </div>
+
+  {tab === 'math' && q && (
+    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', padding:16 }}>
+      <div style={{ background:'rgba(255,255,255,0.98)', padding:'32px 48px', borderRadius:28, marginBottom:28, boxShadow:'0 12px 40px rgba(0,0,0,0.1)', textAlign:'center' }}>
+        <div style={{ fontSize:15, color:'#888', marginBottom:6 }}>What is...</div>
+        <div style={{ fontSize:58, fontWeight:'bold', color:'#333' }}>{q.q} = ?</div>
+      </div>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:14, marginBottom:24 }}>
+        {q.opts.map((o,i) => {
+          const st = states[o];
+          const colors = st==='correct' ? { bg:'#4CAF50', sh:'#388E3C' } : st==='wrong' ? { bg:'#f44336', sh:'#c62828' } : { bg:'#FFF', sh:'#ddd' };
+          return <button key={i} onClick={() => answer(o)} disabled={sel!==null} style={{ width:115, height:115, fontSize:40, fontWeight:'bold', border:'none', borderRadius:20, background:colors.bg, color:st?'#fff':'#333', boxShadow:`0 6px 0 ${colors.sh}`, cursor:sel?'default':'pointer', fontFamily:'Fredoka,cursive', transition:'all 0.15s' }}>{st==='correct'&&'✓'}{st==='wrong'&&'✗'} {o}</button>;
+        })}
+      </div>
+      {fb && <div style={{ fontSize:26, fontWeight:'bold', color:'#fff', background:sel===q.ans?'#4CAF50':'#FF9800', padding:'14px 28px', borderRadius:16, boxShadow:'0 6px 20px rgba(0,0,0,0.2)' }}>{fb}</div>}
+    </div>
+  )}
+
+  {tab === 'dress' && <DressUp gs={gs} setGs={setGs} theme={theme} />}
+</div>
+```
+
+);
+}
+
+ReactDOM.createRoot(document.getElementById(‘root’)).render(<MathAdventure />);
+</script>
+
+</body>
+</html>
